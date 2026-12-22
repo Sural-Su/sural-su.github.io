@@ -158,6 +158,13 @@ ul.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .it.done .t{text-decoration:line-through;color:var(--mut)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mut);margin-top:3px}
 .tag{border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line)}
+.tag.rut{background:light-dark(#e6f6f8,#062a30);color:light-dark(#0b6f7c,#7fdbe6);border-color:light-dark(#bfe7ec,#0d4a53)}
+.week button.off{background:light-dark(#f1f3f7,#0b1530);border-style:dashed}.week button.off b{color:var(--mut)}.week button.off[aria-current=true]{background:var(--band)}.week button.off[aria-current=true] b{color:#fff}
+.offday{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:10px;background:light-dark(#fff4e0,#2b1d05);color:light-dark(#7a4a00,#ffd48a);font-size:14px}
+.it.virt{border-style:dashed}
+.chkrow{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.chkrow input{width:20px;height:20px;flex:none;margin-top:2px}.chkrow small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.hx{border:0;background:none;min-width:28px;min-height:28px;font-size:18px;line-height:1;color:var(--mut);padding:0 0 0 4px}
+.tag.carry{background:light-dark(#fff1e0,#2b1d05);color:light-dark(#9a4d00,#ffc27a);border-color:light-dark(#ffd9a8,#5a3a0a)}
 .tag.hi{background:var(--acc);color:#fff;border-color:var(--acc)}
 .gm{margin-top:6px;border-left:3px solid var(--acc);background:light-dark(#fdeef4,#2a0d1c);padding:6px 10px;border-radius:0 8px 8px 0;font-size:14px}
 .gm b{font-size:12px;color:var(--acc);display:block}
@@ -191,21 +198,22 @@ dialog form{padding:22px;display:grid;gap:14px;max-height:88dvh;overflow:auto}
     <div class="seg" role="radiogroup" aria-label="Tür">
       <label><input type="radio" name="kind" value="etkinlik" id="efK1">Toplantı</label>
       <label><input type="radio" name="kind" value="gorev" id="efK2">Görev</label>
-      <label><input type="radio" name="kind" value="not" id="efK3">Not</label>
+      <label id="efK3w"><input type="radio" name="kind" value="not" id="efK3">Not</label>
     </div>
     <label class="f">Başlık<input id="efT" required maxlength="200"></label>
     <label class="f">Ayrıntı<textarea id="efD" rows="3" maxlength="4000"></textarea></label>
     <div class="g2">
-      <label class="f">Tarih<input id="efDate" type="date" required></label>
+      <label class="f" id="efDateW">Tarih<input id="efDate" type="date" required></label>
       <label class="f">Öncelik<select id="efP"><option value="dusuk">Düşük</option><option value="normal">Normal</option><option value="yuksek">Yüksek</option></select></label>
       <label class="f">Başlangıç<input id="efS" type="time"></label>
       <label class="f">Bitiş<input id="efE" type="time"></label>
     </div>
+    <label class="chkrow" id="efRw"><input type="checkbox" id="efR"><span>Rutin iş<small>Her iş günü (Pazartesi–Cuma) planda otomatik görünür. Hafta sonu ve resmi tatillerde görünmez.</small></span></label>
     <label class="f" id="efStW">Durum<select id="efSt"><option value="bekliyor">Bekliyor</option><option value="devam">Devam ediyor</option><option value="tamam">Tamamlandı</option></select></label>
     <div id="efGm"></div>
     <div id="efErr" class="err" hidden></div>
     <div class="acts">
-      <button type="button" class="btn" id="efArch" hidden>Arşivle</button>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="efArch" hidden>Arşivle</button><button type="button" class="btn" id="efREnd" hidden>Rutini sonlandır</button></span>
       <span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="btn" id="efCancel">Vazgeç</button><button class="btn p" id="efSave">Kaydet</button></span>
     </div>
     <p class="mut" style="font-size:13px;margin:0">Kayıtlar silinmez. Arşivlenen kayıtlar gizlenir, istendiğinde geri alınabilir.</p>
@@ -310,9 +318,12 @@ const SEED = [
  ['batuhan.karaca','Batuhan Karaca']
 ];
 
+/* Resmi tatiller (demo için; gerçek kullanımda veritabanındaki liste kullanılır) */
+const HOL_SEED = [['2027-01-01','Yılbaşı'],['2027-03-09','Ramazan Bayramı 1. gün'],['2027-03-10','Ramazan Bayramı 2. gün'],['2027-03-11','Ramazan Bayramı 3. gün'],['2027-04-23','Ulusal Egemenlik ve Çocuk Bayramı'],['2027-05-01','Emek ve Dayanışma Günü'],['2027-05-16','Kurban Bayramı 1. gün'],['2027-05-17','Kurban Bayramı 2. gün'],['2027-05-18','Kurban Bayramı 3. gün'],['2027-05-19','Kurban Bayramı 4. gün · 19 Mayıs'],['2027-07-15','Demokrasi ve Milli Birlik Günü'],['2027-08-30','Zafer Bayramı'],['2027-10-29','Cumhuriyet Bayramı']];
+
 /* ================== DEMO (tarayıcı içi) ================== */
 function makeDemo(){
-  const K = 'suralsu_plan_demo_v1';
+  const K = 'suralsu_plan_demo_v2';
   const now = () => new Date().toISOString();
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
   let db = null;
@@ -338,10 +349,17 @@ function makeDemo(){
       ['gokhan.sancar','etkinlik','Yönetim kurulu hazırlığı','09:30','10:30','yuksek','bekliyor'],
       ['gokhan.sancar','etkinlik','Departman müdürleri toplantısı','15:00','16:00','normal','bekliyor']
     ];
-    const entries = S.map(([u,k,ti,s,e,p,st,gm]) => ({ id:uid(), user_id:u+'@suralsu.com.tr', entry_date:t, kind:k, title:ti, details:k==='not'?'Müşteri 0,5 L cam şişe seçeneği soruyor; fiyat çalışması gerekli.':'', start_time:s||null, end_time:e||null, priority:p, status:st, gm_note:gm||null, archived:false, created_at:now(), updated_at:now() }));
+    const y1 = addDays(t,-1), y2 = addDays(t,-2);
+    S.push(['bahadir.cabuker','gorev','Yıllık bakım sözleşmesini yenile',null,null,'yuksek','devam',null,y2],
+           ['emre.yakan','gorev','Yeni bayi sözleşmesi taslağı',null,null,'normal','devam',null,y1],
+           ['meltem.cetinkaya','gorev','Kasım masraf raporu',null,null,'normal','tamam',null,y1,true]);
+    const entries = S.map(([u,k,ti,s,e,p,st,gm,dt,doneToday]) => ({ id:uid(), user_id:u+'@suralsu.com.tr', entry_date:dt||t, completed_at: st==='tamam' ? (doneToday ? now() : (dt||t)+'T12:00:00') : null, kind:k, title:ti, details:k==='not'?'Müşteri 0,5 L cam şişe seçeneği soruyor; fiyat çalışması gerekli.':'', start_time:s||null, end_time:e||null, priority:p, status:st, gm_note:gm||null, archived:false, created_at:now(), updated_at:now() }));
     members.forEach(m => { if (m.role==='admin' || S.some(x => x[0]+'@suralsu.com.tr'===m.email)) m.user_id = m.email; });
-    db = { members, depts:['Atanmamış','Genel Müdürlük'], entries, history:[] };
+    const routines = [{ id:uid(), user_id:'bahadir.cabuker@suralsu.com.tr', kind:'gorev', title:'Günlük üretim raporunu kontrol et', details:'', start_time:'08:30', end_time:null, priority:'normal', start_date:addDays(t,-30), end_date:null, created_at:now(), updated_at:now() }];
+    db = { members, depts:['Atanmamış','Genel Müdürlük'], entries, history:[], routines };
   }
+  db.routines = db.routines || [];
+  db.holidays = db.holidays || HOL_SEED.map(([day,name]) => ({ day, name, active:true }));
   const save = () => { try { localStorage.setItem(K, JSON.stringify(db)); } catch(e) {} };
   save();
   let sess = null; try { sess = sessionStorage.getItem(K+'_s'); } catch(e) {}
@@ -363,14 +381,25 @@ function makeDemo(){
     async entries({from,to,userId,archived}){
       return db.entries.filter(e => e.entry_date>=from && e.entry_date<=to && (!userId || e.user_id===userId) && (archived || !e.archived) && (isAdm() || e.user_id===me().user_id));
     },
-    async add(e){ const r = { id:uid(), user_id:me().user_id, created_at:now(), updated_at:now(), gm_note:null, archived:false, ...e }; db.entries.push(r); save(); return r; },
+    async add(e){ if (e.routine_id && db.entries.some(x => x.routine_id===e.routine_id && x.entry_date===e.entry_date)) throw new Error('Bu rutin bu gün için zaten işaretlenmiş.'); const r = { id:uid(), user_id:me().user_id, created_at:now(), updated_at:now(), gm_note:null, archived:false, ...e }; r.completed_at = r.status==='tamam' ? now() : null; db.entries.push(r); save(); return r; },
+    async carry({date,userId}){
+      const since = addDays(date,-90);
+      return db.entries.filter(e => e.kind==='gorev' && !e.archived && !e.routine_id && e.entry_date<date && e.entry_date>=since && (!userId || e.user_id===userId) && (isAdm() || e.user_id===me().user_id)
+        && (e.status==='devam' || (e.status==='tamam' && e.completed_at && iso(new Date(e.completed_at))>=date)));
+    },
     async update(id, p){
       const e = db.entries.find(x => x.id === id);
       if (!e || (!isAdm() && e.user_id !== me().user_id)) throw new Error('Yetkiniz yok.');
       db.history.push({ id:uid(), entry_id:id, changed_by:me().user_id, changed_at:now(), old_data:{...e} });
       if (!isAdm()) delete p.gm_note;
+      if (p.status && p.status!==e.status) p.completed_at = p.status==='tamam' ? now() : null;
       Object.assign(e, p, { updated_at:now() }); save(); return e;
     },
+    async routines({userId}){ return db.routines.filter(r => (!userId || r.user_id===userId) && (isAdm() || r.user_id===me().user_id)).map(r => ({...r})); },
+    async addRoutine(r){ const x = { id:uid(), user_id:me().user_id, created_at:now(), updated_at:now(), end_date:null, ...r }; db.routines.push(x); save(); return x; },
+    async updateRoutine(id, p){ const r = db.routines.find(x => x.id===id); if (!r || (!isAdm() && r.user_id!==me().user_id)) throw new Error('Yetkiniz yok.'); Object.assign(r, p, { updated_at:now() }); save(); return r; },
+    async holidays(){ return db.holidays.map(h => ({...h})); },
+    async saveHoliday(h){ if (!isAdm()) throw new Error('Yetkiniz yok.'); const x = db.holidays.find(y => y.day===h.day); if (x) Object.assign(x, h); else db.holidays.push({ active:true, ...h }); save(); },
     async history(id){ return db.history.filter(h => h.entry_id===id).sort((a,b) => b.changed_at.localeCompare(a.changed_at)); },
     async members(){ return isAdm() ? db.members.map(m => ({...m})) : [ {...me()} ]; },
     async saveMember(m){
@@ -424,7 +453,19 @@ function makeSupabase(){
       return chk(await q);
     },
     async add(e){ return chk(await sb.from('entries').insert(e).select().single()); },
+    async carry({date,userId}){
+      const since = addDays(date,-90), midnight = parse(date).toISOString();
+      const base = rf => { let q = sb.from('entries').select('*').eq('kind','gorev').eq('archived',false).lt('entry_date',date).gte('entry_date',since); if (rf) q = q.is('routine_id', null); if (userId) q = q.eq('user_id',userId); return q; };
+      let r = await base(true).or(`status.eq.devam,completed_at.gte."${midnight}"`);
+      if (r.error) r = await base(false).eq('status','devam');   // güncelleme SQL'i henüz çalıştırılmadıysa
+      return chk(r).filter(e => e.status==='devam' || (e.status==='tamam' && e.completed_at && iso(new Date(e.completed_at))>=date));
+    },
     async update(id, p){ return chk(await sb.from('entries').update(p).eq('id', id).select().single()); },
+    async routines({userId}){ let q = sb.from('routines').select('*'); if (userId) q = q.eq('user_id', userId); const r = await q; return r.error ? [] : r.data; },
+    async addRoutine(r){ return chk(await sb.from('routines').insert(r).select().single()); },
+    async updateRoutine(id, p){ return chk(await sb.from('routines').update(p).eq('id', id).select().single()); },
+    async holidays(){ const r = await sb.from('holidays').select('*').order('day'); return r.error ? [] : r.data; },
+    async saveHoliday(h){ chk(await sb.from('holidays').upsert(h, { onConflict:'day' })); },
     async history(id){ return chk(await sb.from('entry_history').select('*').eq('entry_id', id).order('changed_at', { ascending:false })); },
     async members(){ return chk(await sb.from('members').select('*').order('full_name')); },
     async saveMember(m){ chk(await sb.from('members').upsert(m, { onConflict:'email' })); },
@@ -437,9 +478,13 @@ function makeSupabase(){
 const API = DEMO ? makeDemo() : makeSupabase();
 
 /* ================== DURUM ================== */
-const S = { me:null, view:'gun', date:today(), showArch:false, members:[], depts:[], gm:{ date:today(), dept:'all', q:'' }, cache:{} };
+const S = { me:null, view:'gun', date:today(), showArch:false, members:[], depts:[], gm:{ date:today(), dept:'all', q:'' }, cache:{}, hol:new Map(), routines:{} };
 const isAdmin = () => S.me?.role === 'admin';
 const memberById = id => S.members.find(m => m.user_id === id);
+const isWeekend = d => { const w = parse(d).getDay(); return w===0 || w===6; };
+const isWorkday = d => !isWeekend(d) && !S.hol.has(d);
+const offLabel = d => S.hol.has(d) ? 'Resmi tatil: ' + S.hol.get(d) : isWeekend(d) ? 'Hafta sonu' : '';
+const offNote = d => offLabel(d) ? `<br><span class="offday">${esc(offLabel(d))} · Rutin ve devreden işler bu gün otomatik eklenmez; kayıtlar elle girilir.</span>` : '';
 
 /* ================== GİRİŞ ================== */
 let mode = 'in';
@@ -495,6 +540,7 @@ async function enter(){
 async function loadRef(){
   S.members = await API.members();
   S.depts = await API.depts();
+  try { S.hol = new Map((await API.holidays()).filter(h => h.active).map(h => [h.day, h.name])); } catch(x) { S.hol = new Map(); }
 }
 function go(v){
   S.view = v;
@@ -523,7 +569,7 @@ function bindDateNav(root, key, inputId){
 async function renderDay(m){
   const ws = weekStart(S.date), we = addDays(ws, 6);
   const all = await API.entries({ from:ws, to:we, userId:S.me.user_id, archived:S.showArch });
-  const day = all.filter(e => e.entry_date === S.date);
+  const day = await withCarry(all.filter(e => e.entry_date === S.date), S.date, S.me.user_id);
   const ev = day.filter(e => e.kind==='etkinlik'), tasks = day.filter(e => e.kind==='gorev'), notes = day.filter(e => e.kind==='not');
   const done = tasks.filter(t => t.status==='tamam').length;
   const first = S.me.full_name.split(' ')[0];
@@ -531,11 +577,11 @@ async function renderDay(m){
   m.innerHTML = `${demoBar()}
   <div class="head">
     <div><h1>${esc(trDate(S.date, { day:'numeric', month:'long', weekday:'long' }))}</h1>
-    <p class="mut">${isToday ? 'Merhaba '+esc(first)+'. ' : ''}${ev.length} toplantı, ${tasks.length} görev${tasks.length ? ' ('+done+' tamamlandı)' : ''}, ${notes.length} not.</p></div>
+    <p class="mut">${isToday ? 'Merhaba '+esc(first)+'. ' : ''}${ev.length} toplantı, ${tasks.length} görev${tasks.length ? ' ('+done+' tamamlandı)' : ''}, ${notes.length} not.${offNote(S.date)}</p></div>
     <div class="dnav">${dateNav('dayDate')}<button class="btn a" id="newE">+ Yeni kayıt</button></div>
   </div>
   <div class="week">${[...Array(7)].map((_,i) => { const d = addDays(ws,i); const de = all.filter(e => e.entry_date===d && !e.archived);
-    return `<button data-d="${d}" aria-current="${d===S.date}" class="${d===today() ? 'td' : ''}"><small>${esc(trDate(d, { weekday:'short' }))}</small><b>${parse(d).getDate()}</b><span class="dots">${['etkinlik','gorev','not'].filter(k => de.some(e => e.kind===k)).map(k => `<i style="background:${KIND[k].c}"></i>`).join('')}</span></button>`; }).join('')}</div>
+    return `<button data-d="${d}" aria-current="${d===S.date}" class="${d===today() ? 'td' : ''} ${isWorkday(d) ? '' : 'off'}" ${offLabel(d) ? `title="${esc(offLabel(d))}"` : ''}><small>${esc(trDate(d, { weekday:'short' }))}</small><b>${parse(d).getDate()}</b><span class="dots">${['etkinlik','gorev','not'].filter(k => de.some(e => e.kind===k)).map(k => `<i style="background:${KIND[k].c}"></i>`).join('')}</span></button>`; }).join('')}</div>
   <div class="cols">
     <section class="card"><h2>Takvim <span>${ev.length} toplantı</span></h2>${timeline(ev, isToday)}</section>
     <section class="card"><h2>Yapılacaklar <span>${done}/${tasks.length}</span></h2>
@@ -555,24 +601,49 @@ async function renderDay(m){
   $('#newE').onclick = () => openEntry(null, 'gorev');
   $('#newN').onclick = () => openEntry(null, 'not');
   $('#showArch').onchange = e => { S.showArch = e.target.checked; render(); };
-  m.querySelectorAll('[data-id]').forEach(b => b.onclick = () => openEntry(S.cache[b.dataset.id]));
+  m.querySelectorAll('[data-id]').forEach(b => b.onclick = () => openEntry(real(S.cache[b.dataset.id])));
   m.querySelectorAll('[data-ck]').forEach(b => b.onclick = async () => {
     const e = S.cache[b.dataset.ck];
-    const next = e.status==='tamam' ? 'bekliyor' : e.status==='bekliyor' ? 'devam' : 'tamam';
-    try { await API.update(e.id, { status:next }); toast(STATUS[next]); render(); } catch(x) { toast(x.message); }
+    const next = e._carry ? (e.status==='tamam' ? 'devam' : 'tamam') : e.status==='tamam' ? 'bekliyor' : e.status==='bekliyor' ? 'devam' : 'tamam';
+    try { await setStatus(e, next); toast(STATUS[next]); render(); } catch(x) { toast(x.message); }
   });
   $('#qa').onsubmit = async ev => {
     ev.preventDefault(); const t = $('#qaIn').value.trim(); if (!t) return;
     try { await API.add({ kind:'gorev', title:t, entry_date:S.date, priority:'normal', status:'bekliyor', details:'' }); render(); } catch(x) { toast(x.message); }
   };
 }
+/* Devreden görevler: "Devam ediyor" olan görev, tamamlanana kadar sonraki günlerde de görünür */
+const localDay = ts => ts ? iso(new Date(ts)) : null;
+/* Rutin işler: her iş günü otomatik görünür. Hafta sonu ve resmi tatillerde yalnızca elle girilen kayıtlar gösterilir. */
+async function withCarry(list, date, userId){
+  if (!isWorkday(date)) return list;
+  let c = [], rs = [];
+  try { c = await API.carry({ date, userId }); } catch(x) {}
+  try { rs = await API.routines({ userId }); } catch(x) {}
+  rs.forEach(r => S.routines[r.id] = r);
+  const ids = new Set(list.map(e => e.id));
+  const carried = c.filter(e => !ids.has(e.id) && !e.routine_id).map(e => {
+    const doneDay = e.status==='tamam' ? localDay(e.completed_at) : null;
+    return { ...e, _carry:true, _real:e.status, status: doneDay && doneDay > date ? 'devam' : e.status };
+  });
+  const virt = rs.filter(r => r.start_date <= date && (!r.end_date || date < r.end_date) && !list.some(e => e.routine_id === r.id))
+    .map(r => ({ id:'r:'+r.id, _virtual:true, routine_id:r.id, user_id:r.user_id, entry_date:date, kind:r.kind, title:r.title, details:r.details || '', start_time:r.start_time, end_time:r.end_time, priority:r.priority, status:'bekliyor', gm_note:null, archived:false }));
+  return list.concat(carried, virt);
+}
+async function setStatus(e, status){
+  if (e._virtual) return API.add({ kind:e.kind, title:e.title, details:e.details, entry_date:e.entry_date, start_time:e.start_time, end_time:e.end_time, priority:e.priority, status, routine_id:e.routine_id });
+  return API.update(e.id, { status });
+}
+const rutTag = e => e.routine_id ? '<span class="tag rut">Rutin</span>' : '';
+const real = e => e && e._carry ? { ...e, status:e._real } : e;
+const carryTag = e => e._carry ? `<span class="tag carry" title="İlk planlandığı gün">↪ ${esc(trDate(e.entry_date, { day:'numeric', month:'short' }))} tarihinden</span>` : '';
 const taskSort = (a,b) => (a.status==='tamam') - (b.status==='tamam') || ({yuksek:0,normal:1,dusuk:2}[a.priority] - {yuksek:0,normal:1,dusuk:2}[b.priority]);
 const gmBox = e => e.gm_note ? `<div class="gm"><b>Genel Müdür notu</b>${esc(e.gm_note)}</div>` : '';
 function taskItem(t){
-  return `<li class="it ${t.status==='tamam' ? 'done' : ''} ${t.archived ? 'archived' : ''}">
+  return `<li class="it ${t.status==='tamam' ? 'done' : ''} ${t.archived ? 'archived' : ''} ${t._virtual ? 'virt' : ''}">
     <button class="ck" data-ck="${esc(t.id)}" data-s="${esc(t.status)}" aria-label="Durumu değiştir: ${esc(STATUS[t.status])}"><span>${t.status==='tamam' ? '✓' : ''}</span></button>
     <div><button class="t" data-id="${esc(t.id)}">${esc(t.title)}</button>
-    <div class="meta">${t.start_time ? `<span>${esc(hm(t.start_time))}${t.end_time ? '–'+esc(hm(t.end_time)) : ''}</span>` : ''}<span class="tag">${esc(STATUS[t.status])}</span>${t.priority==='yuksek' ? '<span class="tag hi">Öncelikli</span>' : ''}${t.archived ? '<span class="tag">Arşivde</span>' : ''}</div>
+    <div class="meta">${t.start_time ? `<span>${esc(hm(t.start_time))}${t.end_time ? '–'+esc(hm(t.end_time)) : ''}</span>` : ''}<span class="tag">${esc(STATUS[t.status])}</span>${rutTag(t)}${carryTag(t)}${t.priority==='yuksek' ? '<span class="tag hi">Öncelikli</span>' : ''}${t.archived ? '<span class="tag">Arşivde</span>' : ''}</div>
     ${gmBox(t)}</div></li>`;
 }
 function timeline(ev, isToday){
@@ -591,34 +662,43 @@ function timeline(ev, isToday){
   const nowM = new Date().getHours()*60 + new Date().getMinutes();
   return `${untimed.length ? `<div class="allday">${untimed.map(e => `<button class="chip" style="background:${KIND.etkinlik.c}" data-id="${esc(e.id)}">${esc(e.title)}</button>`).join('')}</div>` : ''}
   <div class="tl">${[...Array(H1-H0)].map((_,i) => `<div class="h">${String(H0+i).padStart(2,'0')}:00</div>`).join('')}
-    <div class="lane">${placed.map(({e,s,en,l}) => `<button class="ev ${e.status==='tamam' ? 'done' : ''} ${e.archived ? 'archived' : ''}" data-id="${esc(e.id)}" style="top:${(s-H0*60)/60*PX+1}px;height:${(en-s)/60*PX-3}px;left:calc(${l*100/L}% + 2px);width:calc(${100/L}% - 6px);background:${e.priority==='yuksek' ? 'var(--acc)' : KIND.etkinlik.c}"><b>${esc(e.title)}</b>${esc(hm(e.start_time))}${e.end_time ? '–'+esc(hm(e.end_time)) : ''}${e.gm_note ? ' · GM notu' : ''}</button>`).join('')}</div>
+    <div class="lane">${placed.map(({e,s,en,l}) => `<button class="ev ${e.status==='tamam' ? 'done' : ''} ${e.archived ? 'archived' : ''}" data-id="${esc(e.id)}" style="top:${(s-H0*60)/60*PX+1}px;height:${(en-s)/60*PX-3}px;left:calc(${l*100/L}% + 2px);width:calc(${100/L}% - 6px);background:${e.priority==='yuksek' ? 'var(--acc)' : KIND.etkinlik.c}"><b>${esc(e.title)}</b>${esc(hm(e.start_time))}${e.end_time ? '–'+esc(hm(e.end_time)) : ''}${e.routine_id ? ' · Rutin' : ''}${e.gm_note ? ' · GM notu' : ''}</button>`).join('')}</div>
     ${isToday && nowM >= H0*60 && nowM <= H1*60 ? `<div class="now" style="top:${(nowM-H0*60)/60*PX}px"></div>` : ''}
   </div>${!timed.length && !untimed.length ? '<div class="empty" style="margin-top:10px">Toplantı yok. "+ Yeni kayıt" ile ekleyin.</div>' : ''}`;
 }
 
 /* ================== KAYIT PENCERESİ ================== */
-let editing = null;
+let editing = null, editingRoutine = null, editDate = null, endArm = false;
 function openEntry(e, kind){
-  editing = e;
+  editing = e && !e._virtual ? e : null;
+  editingRoutine = e && e._virtual ? S.routines[e.routine_id] || null : null;
+  editDate = e?.entry_date || S.date; endArm = false;
+  const routineOf = e && e.routine_id ? S.routines[e.routine_id] : null;
   const own = !e || e.user_id === S.me.user_id;
-  $('#efTitle').textContent = e ? 'Kaydı düzenle' : 'Yeni kayıt';
+  $('#efTitle').textContent = editingRoutine ? 'Rutin işi düzenle' : e ? 'Kaydı düzenle' : 'Yeni kayıt';
   const k = e ? e.kind : (kind || 'gorev');
   ({etkinlik:$('#efK1'), gorev:$('#efK2'), not:$('#efK3')})[k].checked = true;
   $('#efT').value = e?.title || ''; $('#efD').value = e?.details || '';
   $('#efDate').value = e?.entry_date || S.date; $('#efP').value = e?.priority || 'normal';
   $('#efS').value = hm(e?.start_time); $('#efE').value = hm(e?.end_time); $('#efSt').value = e?.status || 'bekliyor';
-  $('#efArch').hidden = !e || !own; $('#efArch').textContent = e?.archived ? 'Arşivden çıkar' : 'Arşivle';
-  $('#efGm').innerHTML = isAdmin() && e ? `<label class="f">Genel Müdür notu<textarea id="efGmT" rows="2" maxlength="2000">${esc(e.gm_note || '')}</textarea></label>` : (e?.gm_note ? gmBox(e) : '');
+  $('#efK3w').hidden = !!editingRoutine; $('#efDateW').hidden = !!editingRoutine;
+  $('#efR').checked = !!editingRoutine; $('#efR').disabled = !!editingRoutine;
+  $('#efArch').hidden = !editing || !own; $('#efArch').textContent = e?.archived ? 'Arşivden çıkar' : 'Arşivle';
+  $('#efREnd').hidden = !(routineOf && (own || isAdmin())); $('#efREnd').textContent = 'Rutini sonlandır';
+  $('#efGm').innerHTML = isAdmin() && editing ? `<label class="f">Genel Müdür notu<textarea id="efGmT" rows="2" maxlength="2000">${esc(e.gm_note || '')}</textarea></label>` : (e?.gm_note ? gmBox(e) : '');
   $('#efErr').hidden = true; $('#efHist').hidden = true;
   syncKind();
   $('#dlg').showModal();
-  if (e) loadHist(e);
+  if (editing) loadHist(editing);
 }
 function syncKind(){
   const k = document.querySelector('[name=kind]:checked').value;
-  $('#efStW').hidden = k === 'not';
+  if (k === 'not') $('#efR').checked = false;
+  $('#efRw').hidden = !!editing || k === 'not';
+  $('#efStW').hidden = k === 'not' || $('#efR').checked;
 }
 document.querySelectorAll('[name=kind]').forEach(r => r.onchange = syncKind);
+$('#efR').onchange = syncKind;
 const closeDlg = () => $('#dlg').close();
 $('#efX').onclick = closeDlg; $('#efCancel').onclick = closeDlg;
 $('#ef').onsubmit = async ev => {
@@ -629,6 +709,15 @@ $('#ef').onsubmit = async ev => {
   if (!p.title) return showErr($('#efErr'), 'Başlık gerekli.');
   if (!p.entry_date) return showErr($('#efErr'), 'Tarih gerekli.');
   if (p.start_time && p.end_time && p.end_time <= p.start_time) return showErr($('#efErr'), 'Bitiş saati başlangıçtan sonra olmalı.');
+  if ($('#efR').checked) {
+    const r = { kind, title:p.title, details:p.details, start_time:p.start_time, end_time:p.end_time, priority:p.priority };
+    try {
+      if (editingRoutine) await API.updateRoutine(editingRoutine.id, r);
+      else await API.addRoutine({ ...r, start_date:p.entry_date });
+      closeDlg(); toast(editingRoutine ? 'Rutin güncellendi' : 'Rutin iş eklendi: her iş günü planda görünecek'); refreshAfterChange();
+    } catch(x) { showErr($('#efErr'), x.message); }
+    return;
+  }
   if ($('#efGmT')) p.gm_note = $('#efGmT').value.trim() || null;
   try {
     if (editing) await API.update(editing.id, p); else await API.add(p);
@@ -637,6 +726,13 @@ $('#ef').onsubmit = async ev => {
 };
 $('#efArch').onclick = async () => {
   try { await API.update(editing.id, { archived:!editing.archived }); closeDlg(); toast(editing.archived ? 'Arşivden çıkarıldı' : 'Arşivlendi (silinmedi)'); refreshAfterChange(); }
+  catch(x) { showErr($('#efErr'), x.message); }
+};
+$('#efREnd').onclick = async () => {
+  if (!endArm) { endArm = true; $('#efREnd').textContent = 'Emin misiniz? Tekrar basın'; return; }
+  const rid = editingRoutine ? editingRoutine.id : editing.routine_id;
+  const from = editingRoutine ? editDate : addDays(editing.entry_date, 1);
+  try { await API.updateRoutine(rid, { end_date:from }); closeDlg(); toast('Rutin sonlandırıldı. Geçmiş kayıtlar korunur.'); refreshAfterChange(); }
   catch(x) { showErr($('#efErr'), x.message); }
 };
 function refreshAfterChange(){ if (!$('#drawer').hidden && drawerFor) openPerson(drawerFor); render(); }
@@ -663,18 +759,18 @@ let pollT = null, drawerFor = null, gmEntries = [];
 async function renderOverview(m){
   S.members = await API.members();
   const d = S.gm.date;
-  gmEntries = await API.entries({ from:d, to:d });
+  gmEntries = await withCarry(await API.entries({ from:d, to:d }), d);
   const active = S.members.filter(x => x.active);
   const byUser = id => gmEntries.filter(e => e.user_id === id);
   const tasks = gmEntries.filter(e => e.kind==='gorev'), done = tasks.filter(t => t.status==='tamam').length;
   const meet = gmEntries.filter(e => e.kind==='etkinlik').length;
   const hot = tasks.filter(t => t.priority==='yuksek' && t.status!=='tamam').length;
-  const planned = active.filter(x => x.user_id && byUser(x.user_id).length).length;
+  const planned = active.filter(x => x.user_id && byUser(x.user_id).some(e => !e._virtual)).length;
   const depts = [...new Set([...S.depts, ...active.map(x => x.department)])].filter(dp => active.some(x => x.department===dp));
   const q = S.gm.q.toLocaleLowerCase('tr');
   const shown = active.filter(x => (S.gm.dept==='all' || x.department===S.gm.dept) && (!q || x.full_name.toLocaleLowerCase('tr').includes(q) || x.email.includes(q)));
   m.innerHTML = `${demoBar()}
-  <div class="head"><div><h1>Ekibin günü</h1><p class="mut">${esc(trDate(d, { day:'numeric', month:'long', year:'numeric', weekday:'long' }))} · ${planned} / ${active.length} kişi plan girdi</p></div>
+  <div class="head"><div><h1>Ekibin günü</h1><p class="mut">${esc(trDate(d, { day:'numeric', month:'long', year:'numeric', weekday:'long' }))} · ${planned} / ${active.length} kişi plan girdi${offNote(d)}</p></div>
     <div class="dnav">${dateNav('gmDate')}<button class="btn" id="csv">CSV indir</button><button class="btn" id="refresh">Yenile</button></div></div>
   <div class="stats">
     <div class="stat x"><b>${planned}/${active.length}</b><span>Plan giren kişi</span></div>
@@ -707,30 +803,30 @@ function personCard(p, es){
   return `<button class="pc ${es.length ? '' : 'none'}" data-p="${esc(p.email)}">
     <div class="top">${avatar(p)}<div><b>${esc(p.full_name)}</b><span class="mut" style="font-size:13px">${es.length ? `${es.filter(e => e.kind==='etkinlik').length} toplantı · ${t.length} görev · ${es.filter(e => e.kind==='not').length} not` : (p.user_id ? 'Bugün plan girilmedi' : 'Henüz hesap açmadı')}</span></div></div>
     ${t.length ? `<div class="bar"><i style="width:${Math.round(dn/t.length*100)}%"></i></div>` : ''}
-    ${items.length ? `<ol>${items.slice(0,4).map(e => `<li><span class="tm">${esc(hm(e.start_time))}</span><i style="background:${e.status==='tamam' ? 'var(--ok)' : e.priority==='yuksek' ? 'var(--acc)' : KIND[e.kind].c}"></i><span ${e.status==='tamam' ? 'style="text-decoration:line-through;color:var(--mut)"' : ''}>${esc(e.title)}</span></li>`).join('')}${items.length > 4 ? `<li class="mut">+${items.length-4} kayıt daha</li>` : ''}</ol>` : ''}
+    ${items.length ? `<ol>${items.slice(0,4).map(e => `<li><span class="tm">${esc(hm(e.start_time))}</span><i style="background:${e.status==='tamam' ? 'var(--ok)' : e.priority==='yuksek' ? 'var(--acc)' : KIND[e.kind].c}"></i><span ${e.status==='tamam' ? 'style="text-decoration:line-through;color:var(--mut)"' : ''}>${e._carry ? '↪ ' : ''}${e.routine_id ? '↻ ' : ''}${esc(e.title)}</span></li>`).join('')}${items.length > 4 ? `<li class="mut">+${items.length-4} kayıt daha</li>` : ''}</ol>` : ''}
   </button>`;
 }
 async function openPerson(email){
   drawerFor = email;
   const p = S.members.find(x => x.email===email); if (!p) return;
   const d = S.gm.date;
-  const es = p.user_id ? (await API.entries({ from:d, to:d, userId:p.user_id })).sort((a,b) => (a.start_time||'99').localeCompare(b.start_time||'99')) : [];
+  const es = p.user_id ? (await withCarry(await API.entries({ from:d, to:d, userId:p.user_id }), d, p.user_id)).sort((a,b) => (a.start_time||'99').localeCompare(b.start_time||'99')) : [];
   S.cache = Object.fromEntries(es.map(e => [e.id, e]));
   const dr = $('#drawer');
   dr.innerHTML = `<header>${avatar(p)}<div><h2 id="drName" style="font-size:22px">${esc(p.full_name)}</h2><span style="color:#c5d2f0;font-size:14px">${esc(p.department)} · ${esc(trDate(d, { day:'numeric', month:'long', weekday:'long' }))}</span></div><button class="ib" id="drX" aria-label="Kapat">×</button></header>
   <div class="body">${es.length ? ['etkinlik','gorev','not'].map(k => { const g = es.filter(e => e.kind===k); return g.length ? `<h3 style="font-size:17px;margin-top:6px">${KIND[k].t}${k==='not' ? 'lar' : k==='gorev' ? 'ler' : 'lar'}</h3>` + g.map(e => `
     <div class="dent"><div style="display:flex;gap:8px;align-items:baseline;justify-content:space-between"><b>${esc(e.title)}</b><span class="mut" style="font-size:13px;flex:none">${esc(hm(e.start_time))}${e.end_time ? '–'+esc(hm(e.end_time)) : ''}</span></div>
-    <div class="meta">${k!=='not' ? `<span class="tag">${esc(STATUS[e.status])}</span>` : ''}${e.priority==='yuksek' ? '<span class="tag hi">Öncelikli</span>' : ''}</div>
+    <div class="meta">${k!=='not' ? `<span class="tag">${esc(STATUS[e.status])}</span>` : ''}${rutTag(e)}${carryTag(e)}${e.priority==='yuksek' ? '<span class="tag hi">Öncelikli</span>' : ''}</div>
     ${e.details ? `<p style="margin:0;font-size:14px;white-space:pre-wrap">${esc(e.details)}</p>` : ''}
-    <label class="f" style="font-weight:500">Genel Müdür notu<textarea rows="2" data-gm="${esc(e.id)}" maxlength="2000" placeholder="Çalışana not bırakın…">${esc(e.gm_note || '')}</textarea></label>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-open="${esc(e.id)}">Ayrıntı / geçmiş</button><button class="btn p" data-save="${esc(e.id)}">Notu kaydet</button></div></div>`).join('') : ''; }).join('') : `<div class="empty">${p.user_id ? 'Bu gün için kayıt yok.' : 'Bu kişi henüz hesap açmadı.'}</div>`}</div>`;
+    ${e._virtual ? '<p class="mut" style="margin:0;font-size:14px">Rutin iş · çalışan bu gün için henüz işaretlemedi.</p>' : `<label class="f" style="font-weight:500">Genel Müdür notu<textarea rows="2" data-gm="${esc(e.id)}" maxlength="2000" placeholder="Çalışana not bırakın…">${esc(e.gm_note || '')}</textarea></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-open="${esc(e.id)}">Ayrıntı / geçmiş</button><button class="btn p" data-save="${esc(e.id)}">Notu kaydet</button></div>`}</div>`).join('') : ''; }).join('') : `<div class="empty">${p.user_id ? 'Bu gün için kayıt yok.' : 'Bu kişi henüz hesap açmadı.'}</div>`}</div>`;
   dr.hidden = false; $('#shade').hidden = false;
   $('#drX').onclick = closePerson;
   dr.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
     const v = dr.querySelector(`[data-gm="${CSS.escape(b.dataset.save)}"]`).value.trim();
     try { await API.update(b.dataset.save, { gm_note:v || null }); toast('Not kaydedildi'); render(); } catch(x) { toast(x.message); }
   });
-  dr.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openEntry(S.cache[b.dataset.open]));
+  dr.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openEntry(real(S.cache[b.dataset.open])));
   $('#drX').focus();
 }
 function closePerson(){ $('#drawer').hidden = true; $('#shade').hidden = true; drawerFor = null; }
@@ -738,8 +834,8 @@ $('#shade').onclick = closePerson;
 addEventListener('keydown', e => { if (e.key==='Escape' && !$('#drawer').hidden && !$('#dlg').open) closePerson(); });
 function downloadCsv(d){
   const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
-  const rows = [['Tarih','Departman','Ad Soyad','Tür','Başlık','Başlangıç','Bitiş','Durum','Öncelik','Ayrıntı','GM notu']];
-  gmEntries.forEach(e => { const p = memberById(e.user_id) || {}; rows.push([e.entry_date, p.department, p.full_name, KIND[e.kind]?.t, e.title, hm(e.start_time), hm(e.end_time), e.kind==='not' ? '' : STATUS[e.status], PRI[e.priority], e.details, e.gm_note]); });
+  const rows = [['Tarih','İlk planlandığı gün','Departman','Ad Soyad','Tür','Başlık','Başlangıç','Bitiş','Durum','Öncelik','Ayrıntı','GM notu']];
+  gmEntries.forEach(e => { const p = memberById(e.user_id) || {}; rows.push([d, e.entry_date, p.department, p.full_name, KIND[e.kind]?.t, e.title, hm(e.start_time), hm(e.end_time), e.kind==='not' ? '' : STATUS[e.status], PRI[e.priority], e.details, e.gm_note]); });
   const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n')], { type:'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `plan-${d}.csv`; document.body.appendChild(a); a.click(); a.remove();
   toast('CSV hazırlandı');
@@ -750,11 +846,17 @@ async function renderUsers(m){
   await loadRef();
   const opts = sel => S.depts.map(x => `<option ${x===sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
   const list = [...S.members].sort((a,b) => a.full_name.localeCompare(b.full_name,'tr'));
+  const hols = (await API.holidays()).filter(h => h.active && h.day >= today()).sort((a,b) => a.day.localeCompare(b.day));
   m.innerHTML = `${demoBar()}
   <div class="head"><div><h1>Kullanıcılar ve departmanlar</h1><p class="mut">${list.filter(x => x.active).length} aktif kişi · ${list.filter(x => x.user_id).length} kişi hesap açtı. Kişiler silinmez; pasif yapılan kişi giriş yapamaz.</p></div></div>
   <section class="card" style="margin-bottom:18px"><h2>Departmanlar</h2>
     <div class="depts">${S.depts.map(x => `<span class="tag">${esc(x)} · ${list.filter(y => y.department===x).length}</span>`).join('')}
     <form id="dForm" style="display:flex;gap:8px;flex:1 1 260px"><input id="dName" placeholder="Yeni departman adı" aria-label="Yeni departman" maxlength="80"><button class="btn p">Ekle</button></form></div>
+  </section>
+  <section class="card" style="margin-bottom:18px"><h2>Resmi tatiller <span>Bu günlerde ve hafta sonları rutin ve devreden işler otomatik görünmez</span></h2>
+    <div class="depts">${hols.map(h => `<span class="tag">${esc(trDate(h.day, { day:'numeric', month:'short', year:'numeric', weekday:'short' }))} · ${esc(h.name)}<button class="hx" data-hx="${esc(h.day)}" aria-label="${esc(h.name)} tatilini kaldır">×</button></span>`).join('') || '<span class="mut">Yaklaşan tatil yok.</span>'}</div>
+    <form id="hForm" class="addrow" style="grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;margin-top:12px"><input id="hDay" type="date" required aria-label="Tatil tarihi"><input id="hName" placeholder="Tatil adı (ör. Ramazan Bayramı 1. gün, idari izin)" aria-label="Tatil adı" required maxlength="80"><button class="btn p">Tatil ekle</button></form>
+    <p class="mut" style="font-size:14px;margin:10px 0 0">Arife günleri yarım gün olduğu için çalışma günü sayılır. Gelecek yılların dini bayram tarihlerini buradan ekleyin.</p>
   </section>
   <section class="card" style="margin-bottom:18px"><h2>Kişi ekle</h2>
     <form id="uForm" class="addrow"><input id="uMail" type="email" placeholder="ad.soyad@suralsu.com.tr" aria-label="E-posta" required><input id="uName" placeholder="Ad Soyad" aria-label="Ad Soyad" required><select id="uDept" aria-label="Departman">${opts('Atanmamış')}</select><select id="uRole" aria-label="Rol"><option value="user">Çalışan</option><option value="admin">Yönetici</option></select><button class="btn a">Ekle</button></form>
@@ -766,6 +868,15 @@ async function renderUsers(m){
     </tbody></table></div>
   </section>`;
   $('#dForm').onsubmit = async e => { e.preventDefault(); const n = $('#dName').value.trim(); if (!n) return; try { await API.addDept(n); toast('Departman eklendi'); render(); } catch(x) { toast(x.message); } };
+  $('#hForm').onsubmit = async e => {
+    e.preventDefault(); const day = $('#hDay').value, name = $('#hName').value.trim();
+    if (!day || !name) return toast('Tarih ve tatil adı girin.');
+    try { await API.saveHoliday({ day, name, active:true }); toast('Tatil eklendi'); render(); } catch(x) { toast(x.message); }
+  };
+  m.querySelectorAll('[data-hx]').forEach(b => b.onclick = async () => {
+    const h = hols.find(x => x.day === b.dataset.hx);
+    try { await API.saveHoliday({ day:h.day, name:h.name, active:false }); toast('Tatil kaldırıldı'); render(); } catch(x) { toast(x.message); }
+  });
   $('#uForm').onsubmit = async e => {
     e.preventDefault();
     const email = $('#uMail').value.trim().toLowerCase(), full_name = $('#uName').value.trim();
